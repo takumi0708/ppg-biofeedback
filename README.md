@@ -3,6 +3,14 @@
 
 指先に脈波センサーをつけて、瞑想中の心拍や脈のゆらぎをリアルタイムに観察する、個人研究・セルフモニタリング用のアプリです。
 
+## アプリ画面
+
+<img width="1882" height="581" alt="image" src="https://github.com/user-attachments/assets/e8a33037-a921-4d3b-80e0-beab7291bcfb" />
+
+<img width="1532" height="762" alt="image" src="https://github.com/user-attachments/assets/561afc04-720b-4e15-89c0-6483cd853a91" />
+
+
+
 ## なぜ作ったのか
 
 瞑想を続けていても、「自分の身体はどう変化したのか？」は感覚だけでは分かりにくい。
