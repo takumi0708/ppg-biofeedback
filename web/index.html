@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>脈波モニター | Still</title><link rel="stylesheet" href="/static/style.css?v=0.3"></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-symbol"><svg viewBox="0 0 36 36"><path d="M3 19H10L14 9L19 27L23 15L26 19H33" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Still</strong><small>PPG STUDIO</small></div></div>
+  <nav><button class="nav active" data-page="monitor"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg> モニター</button><button class="nav" data-page="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg> 指標設定</button><button class="nav" data-page="baseline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> 個人基準</button><button class="nav" data-page="history"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 4 3 4-7"/></svg> セッション履歴</button><button class="nav" data-page="sync"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M5 15h14M12 9v12"/></svg> データ同期</button></nav>
+  <div class="sidebar-bottom"><span id="connectionDot" class="dot"></span><span id="connectionText">接続中…</span><p>ローカルで動作<br>生データはPC内に保存</p></div>
+</aside>
+<main>
+<header><div><p class="eyebrow" id="pageKicker">LIVE MONITOR</p><h1 id="pageTitle">脈波モニター</h1></div><div class="header-right"><span class="pill" id="sourcePill">デモ</span><span class="pill" id="statePill">待機中</span></div></header>
+<div id="notice" role="status"></div>
+<section id="page-monitor" class="page active">
+  <div class="controls panel">
+    <div class="input-row"><label>入力ソース<select id="source"><option value="demo">デモ波形（疑似データ）</option><option value="serial">Arduino（USB）</option></select></label><label id="portField">シリアルポート<div class="inline"><select id="port"><option value="">ポートを選択</option></select><button class="icon-btn" id="refreshPorts" title="再検索">↻</button></div></label></div>
+    <div class="action-row"><button id="measureBtn" class="primary">▶ 計測開始</button><button id="recordBtn" class="record" disabled><span class="record-dot"></span>保存開始</button></div>
+    <div class="control-footer"><span id="measureTime">計測 00:00</span><span id="recordTime">記録 00:00</span><span id="storageStatus">保存なし · 練習モード</span></div>
+  </div>
+  <div class="hero-grid">
+    <article class="panel gauge-panel"><div class="panel-title"><h2>リラックス指標</h2><span class="muted" id="scoreMode">個人基準比</span></div>
+      <div class="gauge-wrap"><svg class="gauge" viewBox="0 0 280 160"><path d="M27 132 A113 113 0 0 1 253 132" fill="none" stroke="#e5ebe8" stroke-width="17" stroke-linecap="round"/><path id="gaugeArc" d="M27 132 A113 113 0 0 1 253 132" fill="none" stroke="#16816d" stroke-width="17" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text x="27" y="155" text-anchor="middle">0</text><text x="140" y="12" text-anchor="middle">50</text><text x="253" y="155" text-anchor="middle">100</text></svg><div class="gauge-val"><strong id="scoreValue">—</strong><span id="scoreUnit">/ 100</span></div></div>
+      <h3 id="scoreLabel">基準データ待ち</h3><p id="scoreReason" class="muted">過去の有効な記録から算出します</p>
+      <div class="scale"><span>基準より緊張方向</span><span>基準よりリラックス方向</span></div>
+      <div class="tiny-note">未検証の相対指標です。集中度・医学的な判定ではありません。</div>
+    </article>
+    <article class="panel metrics-panel"><div class="panel-title"><h2>現在の身体指標</h2><span class="muted" id="quality">待機中</span></div><div class="metric-grid" id="metricGrid"></div></article>
+  </div>
+  <article class="panel wave-panel"><div class="panel-title"><div><h2>リアルタイム脈波</h2><p class="muted">PPG · 直近10秒 · 200 Hz</p></div><div class="small-toggle"><button class="active" data-wave="raw">生波形</button><button data-wave="filtered">フィルタ後</button></div></div><canvas id="wave" class="plot" data-height="215"></canvas><div class="legend"><span><i class="line-swatch"></i>脈波</span><span><i class="peak-swatch"></i>検出拍</span><span id="loss">欠損: 0</span></div></article>
+  <article class="panel"><div class="panel-title"><div><h2>リラックス指標の推移</h2><p class="muted">計測開始からの変化</p></div></div><canvas id="scorePlot" class="plot" data-height="190"></canvas></article>
+  <div class="plots-grid" id="featurePlots"></div>
+  <article class="panel" id="psdPanel"><div class="panel-title"><div><h2>脈拍間隔のPSD</h2><p class="muted">LF 0.04–0.15 Hz / HF 0.15–0.4 Hz</p></div></div><canvas id="psd" class="plot" data-height="180"></canvas></article>
+</section>
+<section id="page-settings" class="page">
+  <article class="panel"><div class="panel-title"><div><h2>特徴量の組み合わせ</h2><p class="muted">表示と統合指標への使用は独立して設定できます。</p></div><button class="secondary" id="resetSetting">初期設定</button></div><div class="table-wrap"><table><thead><tr><th>特徴量</th><th>表示</th><th>スコアに使用</th><th>重み</th><th>窓長 (秒)</th></tr></thead><tbody id="featureTable"></tbody></table></div></article>
+  <article class="panel"><h2>算出方法</h2><div class="form-grid"><label>更新間隔 (秒)<input type="number" min="1" max="60" id="update"></label><label>正規化<select id="normalization"><option value="zscore">Z-score</option><option value="relative">基準値との差の割合</option></select></label><label>出力<select id="transform"><option value="sigmoid">Sigmoid（0〜100）</option><option value="raw">統合値 R（変換なし）</option></select></label><label>脈波極性<select id="polarity"><option value="positive">正方向（山）</option><option value="negative">逆方向（谷）</option></select></label></div><div class="formula" id="formula"></div><p class="muted">重みは符号付き。|重み| の合計で割ります。LF/HFなどの方向は科学的に固定できないため初期重みは0です。</p><button class="primary apply-settings">設定を保存</button></article>
+</section>
+<section id="page-baseline" class="page">
+  <article class="panel"><div class="panel-title"><div><h2>個人基準の範囲</h2><p class="muted">現在の入力ソースと同じ種類の保存済みデータのみ使用。</p></div></div><div class="form-grid"><label>参照期間<select id="baseline_period"><option value="all">全記録</option><option value="7">直近7日</option><option value="30">直近30日</option><option value="fixed">指定期間で固定</option></select></label><label>開始日<input type="date" id="fixed_from"></label><label>終了日<input type="date" id="fixed_to"></label></div><button class="primary apply-settings">基準設定を保存</button><p class="muted">記録中は固定。終了後に更新します。5個以上の有効窓が必要（3セッション未満は参考値）。過去の窓は重複しているため独立標本ではありません。</p></article>
+  <article class="panel"><h2>現在の基準値</h2><p id="baselineSource" class="muted">—</p><div class="table-wrap"><table><thead><tr><th>特徴量</th><th>平均 μ</th><th>標準偏差 σ</th><th>窓数</th><th>セッション数</th></tr></thead><tbody id="baselineTable"></tbody></table></div></article>
+</section>
+<section id="page-history" class="page">
+  <article class="panel"><div class="panel-title"><div><h2>保存済みセッション</h2><p class="muted">練習モードのデータは表示されません。失敗した記録はゴミ箱に移せます。</p></div><button class="secondary" id="reloadHistory">更新</button></div><div class="table-wrap"><table><thead><tr><th>計測開始</th><th>入力</th><th>時間</th><th>平均Score</th><th>同期状況</th><th>操作</th></tr></thead><tbody id="sessionTable"></tbody></table></div></article>
+  <article class="panel trash-panel"><details><summary>ゴミ箱 <span id="trashCount" class="muted"></span></summary><p class="muted">ここに移動した記録は個人基準に含めません。必要なら復元できます。Google Sheetsの同期済み行は自動削除されません。</p><div class="table-wrap"><table><thead><tr><th>計測開始</th><th>入力</th><th>時間</th><th>操作</th></tr></thead><tbody id="trashTable"></tbody></table></div></details></article>
+  <article class="panel" id="sessionDetail" hidden><div class="panel-title"><h2 id="detailTitle">セッション詳細</h2><div class="inline"><button class="secondary" id="downloadSession">CSV一式を取得</button><button class="primary" id="syncSession">Sheetsに同期</button><button class="danger-soft" id="trashSession">削除</button></div></div><div class="detail-grid" id="detailStats"></div><h3>スコア推移</h3><canvas class="plot" id="detailPlot" height="180"></canvas><details><summary>記録時の設定・基準値</summary><pre id="detailConfig"></pre></details></article>
+</section>
+<section id="page-sync" class="page">
+  <article class="panel"><div class="panel-title"><div><h2>Google Sheets</h2><p class="muted">実測セッションの集計のみを専用タブに1行ずつ同期。デモや練習データは送信しません。</p></div></div><div class="form-grid"><label>スプレッドシートID / URL<input id="spreadsheet_id" placeholder="https://docs.google.com/spreadsheets/d/…"></label><label>タブ名<input id="worksheet" placeholder="PPGセッション"></label><label class="wide">サービスアカウントJSONのローカルパス<input id="credentials" placeholder="C:\Users\…\credentials.json"></label></div><label class="check"><input type="checkbox" id="auto"> 保存終了時に自動同期する</label><button class="primary apply-settings">同期設定を保存</button><p class="muted">手動同期は「セッション履歴」から。認証の設定手順は同梱のREADMEを参照してください。失敗時もローカルデータは失われません。</p></article>
+  <article class="panel"><h2>ローカル保存先</h2><p class="mono" id="dataDir">—</p><p class="muted">生波形・拍ごとの特徴量・区間特徴量・リラックス指標・設定・集計をセッションごとに保存します。</p></article>
+</section>
+<footer>Still v0.3 / PPG Biofeedback · <span id="buildCommit">ローカル版</span> · 個人研究用プロトタイプ</footer>
+</main></div>
+<script src="/static/app.js?v=0.3"></script></body></html>

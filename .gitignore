@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+data/*
+!data/.gitkeep
+credentials.json
+*.pyc
+
+# Local runtime and private data; never commit these.
+.still-cache/
+.env
+.env.*
+*.key
+*.pem
+*credentials*.json
+*service-account*.json
